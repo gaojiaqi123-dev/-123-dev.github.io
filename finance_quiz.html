@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金融学随机刷题系统（单题批改版）</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", SimSun, Arial;
+        }
+        body {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 15px;
+            background-color: #f5f7fa;
+        }
+        .control-box {
+            margin: 20px 0;
+        }
+        .btn {
+            background: #2b7bba;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 8px 5px;
+        }
+        .btn:hover {
+            background: #206099;
+        }
+        .reset-btn {
+            background: #c82423;
+        }
+        .single-check-btn {
+            background: #28a745;
+            padding: 6px 12px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .q-block {
+            border: 1px #ddd solid;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 14px 0;
+            background: #fff;
+        }
+        .option-item {
+            margin: 9px 0;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+        }
+        .option-item:hover {
+            background: #eef6fd;
+        }
+        .correct-text {
+            color: #155724;
+            margin-top:8px;
+        }
+        .wrong-text {
+            color: #721c24;
+            margin-top:8px;
+        }
+        .explain-text {
+            color:#005cc5;
+            margin-top:6px;
+        }
+        .score-box {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #2b7bba;
+        }
+        .type-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 13px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        .single-tag {
+            background: #e1ecf4;
+            color: #005cc5;
+        }
+        .multi-tag {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <h1>金融学期末刷题题库</h1>
+    <div class="control-box">
+        <button class="btn" id="shuffleBtn">打乱题目顺序</button>
+        <button class="btn reset-btn" id="resetAllBtn">清空所有作答</button>
+    </div>
+    <div class="score-box" id="scoreBox">得分：0 / 总题数39</div>
+    <div id="quizContainer"></div>
+
+    <script>
+        // 完整题库：type=single单选 multi多选
+        const questionList = [
+            {
+                id:1,
+                type:"single",
+                title:"1.下列属于信用货币的是（）",
+                options:["A. 贝壳","B. 人民币","C. 金币","D. 银币"],
+                answer:"B",
+                explain:"信用货币依靠国家信用发行，人民币属于信用货币；贝壳是实物货币，金币银币是金属货币"
+            },
+            {
+                id:2,
+                type:"single",
+                title:"2. 下列关于货币形态演变顺序的表述，正确的是（）",
+                options:["A.实物货币→信用货币→金属货币→电子货币","B.实物货币→金属货币→信用货币→电子货币","C.金属货币→实物货币→信用货币→电子货币","D.金属货币→信用货币→实物货币→电子货币"],
+                answer:"B",
+                explain:"货币演变：实物货币（贝壳）→金属货币（金银）→信用货币（纸币）→电子货币"
+            },
+            {
+                id:3,
+                type:"single",
+                title:"3. 在信用形式中，以商品赊销、预付货款等形式存在的是（）",
+                options:["A.商业信用","B.银行信用","C.国家信用","D.消费信用"],
+                answer:"A",
+                explain:"商业信用是企业间以商品为载体的赊销、预付行为"
+            },
+            {
+                id:4,
+                type:"single",
+                title:"4. 以金融机构为媒介进行的信用活动是（）",
+                options:["A.商业信用","B.银行信用","C.民间信用","D.消费信用"],
+                answer:"B",
+                explain:"银行信用是以银行等金融机构作为中介的借贷活动"
+            },
+            {
+                id:5,
+                type:"single",
+                title:"5. 根据凯恩斯的利率决定理论，决定利率的核心因素是（）",
+                options:["A.储蓄与投资","B.货币供求","C.平均利润率","D.物价水平"],
+                answer:"B",
+                explain:"凯恩斯流动性偏好理论：利率由货币供给、货币需求共同决定"
+            },
+            {
+                id:6,
+                type:"single",
+                title:"6. 马克思利率决定理论认为，利率的上限是（）",
+                options:["A.零","B.平均利润率","C.市场利率","D.官定利率"],
+                answer:"B",
+                explain:"马克思：利息是利润一部分，利率一定低于平均利润率"
+            },
+            {
+                id:7,
+                type:"single",
+                title:"7. 下列金融市场中，属于货币市场的是（）",
+                options:["A.股票市场","B.债券市场","C.同业拆借市场","D.期货市场"],
+                answer:"C",
+                explain:"货币市场是短期资金市场，同业拆借属于货币市场；股票长期债券属于资本市场"
+            },
+            {
+                id:8,
+                type:"single",
+                title:"8. 下列金融工具中，属于资本市场工具的是（）",
+                options:["A.国库券","B.回购协议","C.股票","D.大额可转让定期存单"],
+                answer:"C",
+                explain:"资本市场工具期限1年以上：股票、长期债券；其余均为货币市场工具"
+            },
+            {
+                id:9,
+                type:"single",
+                title:"9. 我国的中央银行是（）",
+                options:["A.中国工商银行","B.中国人民银行","C.中国银行","D.中国建设银行"],
+                answer:"B",
+                explain:"中国人民银行是国家中央银行，其余是国有商业银行"
+            },
+            {
+                id:10,
+                type:"single",
+                title:"10. 中央银行的“银行的银行”职能不包括（）",
+                options:["A.集中存款准备金","B.充当最后贷款人","C.组织全国清算","D.发行货币"],
+                answer:"D",
+                explain:"发行货币是“发行的银行”职能，不属于银行的银行"
+            },
+            {
+                id:11,
+                type:"single",
+                title:"11. 商业银行通过吸收居民闲置资金形成资金来源的业务，属于（）",
+                options:["A.资产业务","B.负债业务","C.中间业务","D.表外业务"],
+                answer:"B",
+                explain:"存款是银行对外的负债，属于负债业务"
+            },
+            {
+                id:12,
+                type:"single",
+                title:"12. 商业银行最主要的盈利来源是（）",
+                options:["A.存款业务","B.贷款业务","C.中间业务手续费收入","D.投资业务收益"],
+                answer:"B",
+                explain:"存贷利息差是银行核心利润来源，贷款是核心盈利资产"
+            },
+            {
+                id:13,
+                type:"single",
+                title:"13. M1 的构成是（）",
+                options:["A.流通中现金+活期存款","B.流通中现金+定期存款","C.活期存款+定期存款","D.流通中现金+储蓄存款"],
+                answer:"A",
+                explain:"狭义货币M1=流通现金M0 + 企业活期存款"
+            },
+            {
+                id:14,
+                type:"single",
+                title:"14. 下列关于商业银行表外业务的说法，正确的是（）",
+                options:["A.表外业务会直接计入商业银行的资产负债表","B.银行卡业务属于表外业务","C.表外业务不产生任何风险","D.表外业务不能为商业银行带来收益"],
+                answer:"B",
+                explain:"表外业务不在资产负债表内记录，有潜在风险，可赚取手续费，银行卡担保类属于表外"
+            },
+            {
+                id:15,
+                type:"single",
+                title:"15. 下列货币政策工具中，属于一般性货币政策工具的是（）",
+                options:["A.法定存款准备金率","B.消费者信用控制","C.证券市场信用控制","D.优惠利率"],
+                answer:"A",
+                explain:"三大一般性工具：存款准备金、再贴现、公开市场操作；其余是选择性工具"
+            },
+            {
+                id:16,
+                type:"single",
+                title:"16. 下列金融风险类型中，因市场利率波动导致金融资产价格下跌而产生的风险是（）",
+                options:["A.信用风险","B.市场风险","C.操作风险","D.流动性风险"],
+                answer:"B",
+                explain:"市场风险：利率、汇率、股价等市场价格波动带来的损失风险"
+            },
+            {
+                id:17,
+                type:"single",
+                title:"17. 在货币供给过程中，下列行为会导致货币乘数变小、货币供给减少的是（）",
+                options:["A.公众现金持有比例下降","B.商业银行超额准备金率提高","C.中央银行降低法定存款准备金率","D.企业贷款需求增加"],
+                answer:"B",
+                explain:"超额准备金率上升，银行可放贷资金减少，货币乘数降低"
+            },
+            {
+                id:18,
+                type:"single",
+                title:"18. 货币供给层次划分的依据是（）",
+                options:["A.货币的流动性","B.货币的盈利性","C.货币的安全性","D.货币的贮藏性"],
+                answer:"A",
+                explain:"M0/M1/M2划分标准：资产变现、流通的流动性强弱"
+            },
+            {
+                id:19,
+                type:"single",
+                title:"19. 货币需求理论中，费雪方程式MV=PT强调的是（）",
+                options:["A.利率","B.收入","C.物价水平","D.货币流通速度"],
+                answer:"C",
+                explain:"费雪现金交易说：MV=PT，核心研究货币量与物价P的关系"},
+
+            // 多选题
+            {
+                id:20,
+                type:"multi",
+                title:"1. 货币制度的构成要素包括（）",
+                options:["A.货币材料","B.货币单位","C.流通中货币种类的确定","D.对不同种类货币铸造和发行的管理","E.对不同种类货币支付能力的规定"],
+                answer:["A","B","C","D","E"],
+                explain:"货币制度五大构成要素，ABCDE全部正确"
+            },
+            {
+                id:21,
+                type:"multi",
+                title:"2. 下列属于货币职能的有（）",
+                options:["A.价值尺度","B.流通手段","C.支付手段","D.贮藏手段","E.投机手段"],
+                answer:["A","B","C","D"],
+                explain:"货币四大职能：价值尺度、流通、支付、贮藏；投机不是货币职能"
+            },
+            {
+                id:22,
+                type:"multi",
+                title:"3. 下列关于名义利率与实际利率的表述，正确的有（）",
+                options:["A.实际利率=名义利率-通货膨胀率","B.当通货膨胀率为正时，实际利率低于名义利率","C.名义利率包含通货膨胀率","D.名义利率不可能低于实际利率"],
+                answer:["A","B","C"],
+                explain:"通胀为负时，名义利率会低于实际利率，D错误"
+            },
+            {
+                id:23,
+                type:"multi",
+                title:"4. 典型的商业信用包括两个同时发生的经济行为（）",
+                options:["A.买卖行为","B.租赁行为","C.借贷行为","D.担保行为"],
+                answer:["A","C"],
+                explain:"商业信用=商品买卖+延期借贷，一手货、一手延期付款"
+            },
+            {
+                id:24,
+                type:"multi",
+                title:"5. 金融市场的功能包括（）",
+                options:["A.资金融通","B.价格发现","C.风险管理","D.提供流动性","E.降低交易成本"],
+                answer:["A","B","C","D","E"],
+                explain:"五项均是金融市场核心功能"
+            },
+            {
+                id:25,
+                type:"multi",
+                title:"6. 下列关于利率的分类，正确的有（）",
+                options:["A.按决定方式分为市场利率、官定利率和公定利率","B.按期限分为短期利率和长期利率","C.按是否考虑通胀分为名义利率和实际利率","D.按计息方式分为单利和复利"],
+                answer:["A","B","C","D"],
+                explain:"四类划分全部正确"
+            },
+            {
+                id:26,
+                type:"multi",
+                title:"7. 下列属于非银行金融机构的有（）",
+                options:["A.证券公司","B.保险公司","C.信托公司","D.村镇银行","E.财务公司"],
+                answer:["A","B","C","E"],
+                explain:"村镇银行属于商业银行，不属于非银金融机构"
+            },
+            {
+                id:27,
+                type:"multi",
+                title:"8. 下列属于货币市场特点的有（）",
+                options:["A.融资期限短","B.通常没有确定的交易场所","C.金融工具流动性强","D.交易主体以机构投资者为主"],
+                answer:["A","B","C","D"],
+                explain:"货币市场全部符合以上四点特征"
+            },
+            {
+                id:28,
+                type:"multi",
+                title:"9. 商业银行的经营原则包括（）",
+                options:["A.安全性","B.流动性","C.盈利性","D.公开性"],
+                answer:["A","B","C"],
+                explain:"商业银行三性原则：安全、流动、盈利，无公开性"
+            },
+            {
+                id:29,
+                type:"multi",
+                title:"10. 商业银行的资产业务包括（）",
+                options:["A.现金资产","B.贷款业务","C.证券投资业务","D.存款业务","E.同业拆借业务"],
+                answer:["A","B","C","E"],
+                explain:"存款是负债业务；现金、贷款、证券投资、拆出资金均为资产"
+            },
+            {
+                id:30,
+                type:"multi",
+                title:"11. 影响货币供给的因素有（）",
+                options:["A.基础货币","B.法定存款准备金率","C.超额存款准备金率","D.现金漏损率"],
+                answer:["A","B","C","D"],
+                explain:"货币供给=基础货币×货币乘数，乘数由BCD三个比率共同决定"
+            },
+            {
+                id:31,
+                type:"multi",
+                title:"12. 影响基础货币的因素有（）",
+                options:["A.中央银行对商业银行的再贷款","B.中央银行对政府的债权","C.中央银行的外汇储备","D.流通中的现金"],
+                answer:["A","B","C"],
+                explain:"基础货币由央行资产端业务决定，流通现金是基础货币的组成部分而非影响因素"
+            },
+            {
+                id:32,
+                type:"multi",
+                title:"13. 货币政策的最终目标包括（）",
+                options:["A.稳定物价","B.充分就业","C.经济增长","D.国际收支平衡"],
+                answer:["A","B","C","D"],
+                explain:"货币政策四大最终目标"
+            },
+            {
+                id:33,
+                type:"multi",
+                title:"14. 货币政策中介目标的选择标准包括（）",
+                options:["A.可测性","B.可控性","C.相关性","D.抗干扰性","E.体制适应性"],
+                answer:["A","B","C","D","E"],
+                explain:"五大选择标准全部正确"
+            },
+            {
+                id:34,
+                type:"multi",
+                title:"15. 下列哪些属于消费信用（）",
+                options:["A.分期付款方式对顾客提供信用","B.企业贷款","C.银行贷款给个人用于购买住房","D.信用卡透支"],
+                answer:["A","C","D"],
+                explain:"消费信用针对个人消费，企业贷款属于商业/银行信用"
+            },
+            {
+                id:35,
+                type:"multi",
+                title:"16. 国家信用的主要形式有（）",
+                options:["A.发行国债","B.发行国库券","C.向国际金融机构借款","D.向外国政府借款"],
+                answer:["A","B","C","D"],
+                explain:"国家信用是政府举债，国内外发债、对外借款都属于"
+            },
+            {
+                id:36,
+                type:"multi",
+                title:"17. 银行风险的类型包括（）",
+                options:["A.信用风险","B.市场风险","C.操作风险","D.流动性风险"],
+                answer:["A","B","C","D"],
+                explain:"四大基础银行风险全部正确"
+            },
+            {
+                id:37,
+                type:"multi",
+                title:"18. 下列关于货币乘数的说法，正确的是（）",
+                options:["A.货币乘数与法定存款准备金率呈负相关","B.货币乘数与现金漏损率呈负相关","C.货币乘数与超额存款准备金率呈正相关","D.货币乘数反映了基础货币的扩张倍数"],
+                answer:["A","B","D"],
+                explain:"超额准备金率越高乘数越小，C错误"
+            },
+            {
+                id:38,
+                type:"multi",
+                title:"19. 我国金融监管体系包括（）",
+                options:["A.中国人民银行","B.国家金融监督管理总局","C.证监会","D.财政部"],
+                answer:["A","B","C"],
+                explain:"财政部不属于金融监管机构"
+            },
+            {
+                id:39,
+                type:"multi",
+                title:"20. 下列关于存款保险制度的表述，正确的有（）",
+                options:["A.存款保险制度是一种金融保障制度","B.存款保险的保障范围通常包括活期存款和定期存款","C.存款保险机构一般由政府出资设立","D.存款保险实行限额赔付","E.存款保险制度能完全消除银行挤兑风险"],
+                answer:["A","B","C","D"],
+                explain:"存款保险只能缓解挤兑，无法完全消除，E错误"
+            }
+        ];
+
+        // 全局变量
+        let quizData = [...questionList];
+        let userAnswers = {};
+        let correctCount = 0;
+        const container = document.getElementById("quizContainer");
+        const scoreBox = document.getElementById("scoreBox");
+        const shuffleBtn = document.getElementById("shuffleBtn");
+        const resetBtn = document.getElementById("resetAllBtn");
+
+        // 打乱数组函数
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for(let i=copy.length-1; i>0; i--){
+                const j = Math.floor(Math.random()*(i+1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // 渲染全部题目
+        function renderQuiz() {
+            container.innerHTML = "";
+            correctCount = 0;
+            userAnswers = {};
+            quizData.forEach(q => {
+                const qWrap = document.createElement("div");
+                qWrap.className = "q-block";
+                let tagHtml = q.type === "single" 
+                    ? `<span class="type-tag single-tag">单选题</span>` 
+                    : `<span class="type-tag multi-tag">多选题</span>`;
+                let optHtml = "";
+                q.options.forEach(opt => {
+                    const optVal = opt.slice(0,1);
+                    optHtml += `
+                        <div class="option-item" data-qid="${q.id}" data-val="${optVal}">
+                            <label>
+                                <input type="${q.type==='single'?'radio':'checkbox'}" name="q${q.id}" value="${optVal}">
+                                ${opt}
+                            </label>
+                        </div>
+                    `;
+                })
+                qWrap.innerHTML = `
+                    ${tagHtml}
+                    <div class="q-title">${q.title}</div>
+                    <div class="option-list">${optHtml}</div>
+                    <button class="btn single-check-btn" data-id="${q.id}">核对本题答案</button>
+                    <div class="result-area" id="res${q.id}"></div>
+                `;
+                container.appendChild(qWrap);
+            })
+            bindCheckBtn();
+            scoreBox.innerText = `得分：0 / 总题数39`;
+        }
+
+        // 绑定单题核对按钮
+        function bindCheckBtn(){
+            // 选项记录答案
+            document.querySelectorAll(".option-item input").forEach(input=>{
+                input.onchange = function(){
+                    const qid = Number(this.closest(".option-item").dataset.qid);
+                    const val = this.value;
+                    const q = quizData.find(x=>x.id===qid);
+                    if(q.type === "single"){
+                        userAnswers[qid] = [val];
+                    }else{
+                        if(!userAnswers[qid]) userAnswers[qid] = [];
+                        if(this.checked){
+                            userAnswers[qid].push(val);
+                        }else{
+                            userAnswers[qid] = userAnswers[qid].filter(v=>v!==val);
+                        }
+                    }
+                }
+            })
+            // 每题核对按钮
+            document.querySelectorAll(".single-check-btn").forEach(btn=>{
+                btn.onclick = function(){
+                    const qid = Number(this.dataset.id);
+                    const q = quizData.find(item=>item.id === qid);
+                    const resDom = document.getElementById(`res${qid}`);
+                    const userAns = userAnswers[qid] || [];
+                    const rightAns = Array.isArray(q.answer) ? q.answer : [q.answer];
+                    const userSort = [...userAns].sort().join("");
+                    const rightSort = [...rightAns].sort().join("");
+                    let isCorrect = userSort === rightSort;
+                    // 刷新总分
+                    recountScore();
+                    if(isCorrect){
+                        resDom.innerHTML = `
+                            <div class="correct-text">✅ 回答正确</div>
+                            <div class="explain-text">标准答案：${rightAns.join("、")}，解析：${q.explain}</div>
+                        `;
+                    }else{
+                        resDom.innerHTML = `
+                            <div class="wrong-text">❌ 回答错误，你的答案：${userAns.join("、")||"未作答"}</div>
+                            <div class="explain-text">标准答案：${rightAns.join("、")}，解析：${q.explain}</div>
+                        `;
+                    }
+                }
+            })
+        }
+
+        // 重新统计做对的总题数
+        function recountScore(){
+            let count = 0;
+            quizData.forEach(q=>{
+                const userAns = userAnswers[q.id] || [];
+                const rightAns = Array.isArray(q.answer) ? q.answer : [q.answer];
+                const userSort = [...userAns].sort().join("");
+                const rightSort = [...rightAns].sort().join("");
+                if(userSort === rightSort) count++;
+            })
+            correctCount = count;
+            scoreBox.innerText = `得分：${correctCount} / 总题数39`;
+        }
+
+        // 清空所有选择
+        function resetAll() {
+            renderQuiz();
+        }
+
+        // 绑定顶部按钮
+        shuffleBtn.onclick = ()=>{
+            quizData = shuffleArray(questionList);
+            renderQuiz();
+        }
+        resetBtn.onclick = resetAll;
+
+        // 页面初始渲染
+        renderQuiz();
+    </script>
+</body>
+</html>
